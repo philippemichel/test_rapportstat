@@ -53,3 +53,9 @@ rsconnect/
 src/*.o
 src/*.so
 src/*.dll
+
+# Quarto output
+.quarto/
+/rapport.pdf
+/rapport.tex
+/rapport_files/
