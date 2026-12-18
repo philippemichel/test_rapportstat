@@ -1,0 +1,101 @@
+---
+title: "Rapport statistique"
+subtitle: "Titre de l'étude"
+author: "Auteur ou équipe statistique"
+date: "À compléter"
+lang: fr
+documentclass: scrreprt
+classoption:
+  - titlepage
+format:
+  pdf:
+    pdf-engine: lualatex
+    toc: true
+    number-sections: true
+    geometry:
+      - margin=2.5cm
+    fig-width: 7
+    fig-height: 4.5
+    fig-align: center
+header-includes:
+  - \usepackage{booktabs}
+  - \usepackage{longtable}
+  - \usepackage{array}
+  - \usepackage{multirow}
+  - \usepackage{colortbl}
+  - |
+    \publishers{%
+      Promoteur : à compléter\\
+      Référence du protocole : à compléter\\
+      Version du rapport : à compléter\\[1cm]
+      Confidentiel
+    }
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+library(tidyverse)
+library(gtsummary)
+
+theme_set(theme_minimal(base_size = 11))
+
+# Données fictives destinées uniquement à illustrer le modèle.
+participants <- tibble(
+  groupe = rep(c("Contrôle", "Traitement"), each = 5),
+  age = c(42, 51, 37, 64, 55, 48, 60, 39, 53, 46),
+  sexe = c("Femme", "Homme", "Femme", "Femme", "Homme",
+           "Homme", "Femme", "Femme", "Homme", "Femme"),
+  score = c(12, 15, 11, 18, 14, 10, 12, 9, 13, 11)
+)
+```
+
+# Introduction
+
+Décrire le contexte, les objectifs et la population de l'étude.
+Les données ci-dessous sont fictives et ne constituent pas une analyse clinique.
+
+# Résultats
+
+## Caractéristiques des participants
+
+```{r}
+#| label: tbl-caracteristiques
+#| tbl-cap: "Caractéristiques des participants par groupe"
+participants |>
+  select(groupe, age, sexe) |>
+  tbl_summary(
+    by = groupe,
+    label = list(age ~ "Âge (ans)", sexe ~ "Sexe"),
+    type = list(age ~ "continuous"),
+    statistic = list(
+      all_continuous() ~ "{median} [{p25} ; {p75}]",
+      all_categorical() ~ "{n} ({p} %)"
+    ),
+    missing_text = "Données manquantes"
+  ) |>
+  modify_header(label = "**Caractéristique**") |>
+  bold_labels()
+```
+
+## Score par groupe
+
+```{r}
+#| label: fig-score
+#| fig-cap: "Distribution du score par groupe"
+ggplot(participants, aes(x = groupe, y = score)) +
+  geom_boxplot(width = 0.5, fill = "#D9E7F2", colour = "#1F4E79") +
+  geom_jitter(
+    position = position_jitter(width = 0.08, height = 0, seed = 123),
+    colour = "#1F4E79"
+  ) +
+  labs(x = "Groupe", y = "Score") +
+  theme(panel.grid.minor = element_blank())
+```
+
+# Conclusion
+
+Résumer les principaux résultats et les limites de l'analyse.
